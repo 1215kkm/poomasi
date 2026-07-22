@@ -73,6 +73,18 @@ export default async function DashboardPage() {
 
         {isMemberActive && (
           <>
+            {/* 핸드폰 인증 안내 (첫 홍보 요청 전 필수) */}
+            {!user.phoneVerified && (
+              <div className="card flex flex-wrap items-center justify-between gap-3 bg-amber-50">
+                <p className="text-sm text-amber-800">
+                  📱 첫 홍보 요청 전 <b>핸드폰 인증</b>이 필요합니다.
+                </p>
+                <Link href="/verify-phone" className="btn-primary">
+                  핸드폰 인증하기
+                </Link>
+              </div>
+            )}
+
             {/* 요약 카드 */}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="card">

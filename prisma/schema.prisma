@@ -30,6 +30,12 @@ model User {
   businessNo  String? // 사업자등록번호 (선택)
   snsUrl      String? // 대표 SNS 실계정 URL
 
+  // 핸드폰(SMS) 인증 — 첫 홍보 요청 전 필수. phone 은 계정당 1개(다계정 방지)
+  phone            String?   @unique
+  phoneVerified    Boolean   @default(false)
+  phoneVerifiedAt  DateTime?
+  phoneVerification PhoneVerification?
+
   credits Int @default(0) // 크레딧 잔액 (원장 CreditTransaction 이 진실의 원천, 이 값은 캐시)
 
   cohortId     String?
@@ -47,6 +53,21 @@ model User {
   priorityRequests PriorityRequest[]
   payments         Payment[]
   invitesCreated   InviteCode[]        @relation("InviteCreatedBy")
+}
+
+// ─────────────────────────────────────────────
+// 핸드폰(SMS) 인증 OTP — 사용자당 1건(재발송 시 덮어씀)
+// ─────────────────────────────────────────────
+model PhoneVerification {
+  id         String    @id @default(cuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id])
+  phone      String
+  code       String // 6자리 OTP (단기 만료. 운영 시 해시 저장 권장)
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
 }
 
 // ─────────────────────────────────────────────

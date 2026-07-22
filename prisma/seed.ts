@@ -13,6 +13,7 @@ async function main() {
   await prisma.campaign.deleteMany();
   await prisma.priorityRequest.deleteMany();
   await prisma.queueEntry.deleteMany();
+  await prisma.phoneVerification.deleteMany();
   await prisma.inviteCode.deleteMany();
   await prisma.user.deleteMany();
   await prisma.cohort.deleteMany();
@@ -36,6 +37,9 @@ async function main() {
       role: "ADMIN",
       status: "APPROVED",
       approvedAt: new Date(),
+      phone: "01011119999",
+      phoneVerified: true,
+      phoneVerifiedAt: new Date(),
     },
   });
 
@@ -51,6 +55,9 @@ async function main() {
       snsUrl: "https://instagram.com/hana_candle",
       cohortId: cohort1.id,
       credits: 20,
+      phone: "01011110001",
+      phoneVerified: true,
+      phoneVerifiedAt: new Date(),
     },
   });
   const duri = await prisma.user.create({
@@ -64,6 +71,9 @@ async function main() {
       snsUrl: "https://instagram.com/duri_cafe",
       cohortId: cohort1.id,
       credits: 10,
+      phone: "01011110002",
+      phoneVerified: true,
+      phoneVerifiedAt: new Date(),
     },
   });
   const sechan = await prisma.user.create({
@@ -77,6 +87,9 @@ async function main() {
       snsUrl: "https://instagram.com/sechan_gym",
       cohortId: cohort2.id,
       credits: 0,
+      phone: "01011110003",
+      phoneVerified: true,
+      phoneVerifiedAt: new Date(),
     },
   });
 
@@ -139,7 +152,7 @@ async function main() {
   console.log("멤버 로그인:    hana@poomasi.test / test1234 (현재 차례)");
   console.log("              duri@poomasi.test / test1234");
   console.log("              sechan@poomasi.test / test1234");
-  console.log("승인 대기 멤버: boryu@poomasi.test / test1234");
+  console.log("승인 대기 멤버: boryu@poomasi.test / test1234 (핸드폰 미인증)");
   console.log("초대코드:       WELCOME2026");
   console.log("──────────────────────────────");
 }

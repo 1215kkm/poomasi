@@ -3,7 +3,14 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 import { SESSION_COOKIE } from "@/lib/constants";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/queue", "/campaigns", "/me", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/queue",
+  "/campaigns",
+  "/me",
+  "/admin",
+  "/verify-phone",
+];
 
 function getSecret(): Uint8Array {
   return new TextEncoder().encode(process.env.AUTH_SECRET ?? "");
@@ -33,5 +40,12 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/queue/:path*", "/campaigns/:path*", "/me/:path*", "/admin/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/queue/:path*",
+    "/campaigns/:path*",
+    "/me/:path*",
+    "/admin/:path*",
+    "/verify-phone/:path*",
+  ],
 };

@@ -14,6 +14,12 @@ export const PAID_WON_PER_CREDIT = 1000;
 
 export const SESSION_COOKIE = "poomasi_session";
 
+/** 핸드폰 OTP 유효 시간(분) */
+export const OTP_TTL_MINUTES = 5;
+
+/** OTP 최대 입력 시도 횟수 */
+export const OTP_MAX_ATTEMPTS = 5;
+
 /** 요청 가능한 행동 유형 (홍보 요청 생성 시 선택지) */
 export const ACTION_TYPES = [
   "좋아요",

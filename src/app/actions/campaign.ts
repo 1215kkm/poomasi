@@ -33,6 +33,9 @@ export async function createCampaignAction(
 ): Promise<FormState> {
   const user = await requireApproved();
   if (!user) return { error: "승인된 멤버만 홍보를 요청할 수 있습니다." };
+  if (!user.phoneVerified) {
+    return { error: "홍보 요청 전 핸드폰 인증이 필요합니다. (내 현황 → 핸드폰 인증)" };
+  }
 
   const entry = await prisma.queueEntry.findUnique({
     where: { userId: user.id },

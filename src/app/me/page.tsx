@@ -2,6 +2,8 @@ import Nav from "@/components/Nav";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { badgeClass, memberStatusLabel } from "@/lib/labels";
+import { formatPhone } from "@/lib/sms";
+import Link from "next/link";
 
 export default async function MePage() {
   const me = await requireUser();
@@ -50,6 +52,21 @@ export default async function MePage() {
             }
           />
           <Row label="사업자등록번호" value={user.businessNo ?? "-"} />
+          <Row
+            label="핸드폰 인증"
+            value={
+              user.phoneVerified ? (
+                <span className="text-slate-800">
+                  {user.phone ? formatPhone(user.phone) : ""}{" "}
+                  <span className="badge bg-green-100 text-green-700">인증됨</span>
+                </span>
+              ) : (
+                <Link href="/verify-phone" className="text-primary-600 hover:underline">
+                  인증하기 →
+                </Link>
+              )
+            }
+          />
           <Row
             label="크레딧 잔액"
             value={<span className="font-semibold text-primary-600">{user.credits} C</span>}

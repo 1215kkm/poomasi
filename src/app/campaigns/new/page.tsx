@@ -26,7 +26,19 @@ export default async function NewCampaignPage() {
           요청자는 명확한 소속/정보를 입력해야 합니다. 등록하면 멤버들이 참여할 수 있어요.
         </p>
 
-        {canCreate ? (
+        {!user.phoneVerified ? (
+          <div className="card bg-amber-50">
+            <p className="text-sm text-amber-800">
+              첫 홍보 요청 전 <b>핸드폰 인증</b>이 필요합니다.
+            </p>
+            <Link
+              href="/verify-phone?next=/campaigns/new"
+              className="btn-primary mt-3 inline-block"
+            >
+              핸드폰 인증하기 →
+            </Link>
+          </div>
+        ) : canCreate ? (
           <div className="card">
             <NewCampaignForm defaultAffiliation={user.affiliation} />
           </div>
