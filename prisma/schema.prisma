@@ -1,0 +1,176 @@
+// 마케팅 품앗이 데이터 모델 (SQLite)
+// SQLite 커넥터는 네이티브 enum 을 지원하지 않으므로 상태값은 String 으로 저장합니다.
+// (허용 값은 주석/애플리케이션 로직 src/lib/labels.ts, constants 참조)
+// Postgres 전환 시: provider 를 "postgresql"로 바꾸고 원하면 enum 으로 승격 가능합니다.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// 회원
+//   role:   MEMBER | ADMIN
+//   status: PENDING | APPROVED | REJECTED | SUSPENDED
+// ─────────────────────────────────────────────
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  name         String
+  role         String @default("MEMBER")
+  status       String @default("PENDING")
+
+  // 신뢰 검증용 정보 (가입 시 제출)
+  affiliation String? // 소속 / 조직 / 브랜드명
+  businessNo  String? // 사업자등록번호 (선택)
+  snsUrl      String? // 대표 SNS 실계정 URL
+
+  credits Int @default(0) // 크레딧 잔액 (원장 CreditTransaction 이 진실의 원천, 이 값은 캐시)
+
+  cohortId     String?
+  cohort       Cohort?     @relation(fields: [cohortId], references: [id])
+  inviteCodeId String?     @unique
+  inviteUsed   InviteCode? @relation("InviteUsedBy", fields: [inviteCodeId], references: [id])
+
+  createdAt  DateTime  @default(now())
+  approvedAt DateTime?
+
+  queueEntry       QueueEntry?
+  campaigns        Campaign[]
+  participations   Participation[]
+  creditTxns       CreditTransaction[]
+  priorityRequests PriorityRequest[]
+  payments         Payment[]
+  invitesCreated   InviteCode[]        @relation("InviteCreatedBy")
+}
+
+// ─────────────────────────────────────────────
+// 모집 차수 (1차 모집, 2차 모집 …)
+// ─────────────────────────────────────────────
+model Cohort {
+  id        String   @id @default(cuid())
+  name      String // "1차 모집"
+  order     Int      @unique // 순번 우선순위 기준 (작을수록 먼저)
+  createdAt DateTime @default(now())
+  users     User[]
+}
+
+// ─────────────────────────────────────────────
+// 초대코드
+// ─────────────────────────────────────────────
+model InviteCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  createdById String
+  createdBy   User      @relation("InviteCreatedBy", fields: [createdById], references: [id])
+  usedBy      User?     @relation("InviteUsedBy")
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+// ─────────────────────────────────────────────
+// 순번 대기열
+//   status: WAITING | ACTIVE | HELD | DONE
+//   pendingTurnSource: BASE | FREE | CREDIT | PAID | PRIORITY
+// ─────────────────────────────────────────────
+model QueueEntry {
+  id                String  @id @default(cuid())
+  userId            String  @unique
+  user              User    @relation(fields: [userId], references: [id])
+  position          Int // 정렬용 (작을수록 앞순번)
+  status            String  @default("WAITING")
+  isBaseTurnUsed    Boolean @default(false) // 기본 1회 기회 사용 여부
+  pendingTurnSource String? // 재진입 시 확보 방식 기록, 캠페인 생성 시 소비
+
+  createdAt DateTime @default(now())
+
+  @@index([position])
+}
+
+// ─────────────────────────────────────────────
+// 홍보 요청 (캠페인)
+//   status: ACTIVE | COMPLETED | CANCELLED
+//   source: BASE | FREE | CREDIT | PAID | PRIORITY
+// ─────────────────────────────────────────────
+model Campaign {
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id])
+  title       String
+  affiliation String // 명확한 소속/브랜드 (요청자 필수 입력)
+  targetUrl   String // 홍보 대상 URL (SNS 글/상품 페이지 등)
+  description String
+  actionType  String // 요청 행동: 좋아요/댓글/공유/방문 등
+  goalCount   Int? // 목표 참여 수
+  deadline    DateTime?
+  status      String    @default("ACTIVE")
+  source      String    @default("BASE")
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  participations Participation[]
+  payment        Payment?
+}
+
+// ─────────────────────────────────────────────
+// 참여 기록 (멤버가 홍보를 도운 내역)
+// ─────────────────────────────────────────────
+model Participation {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  proofUrl   String? // 참여 인증 링크 (댓글 URL / 스크린샷 등)
+  confirmed  Boolean  @default(false) // 오너/운영자 확인 시 크레딧 지급
+  createdAt  DateTime @default(now())
+
+  @@unique([campaignId, userId])
+}
+
+// ─────────────────────────────────────────────
+// 크레딧 원장
+// ─────────────────────────────────────────────
+model CreditTransaction {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  amount     Int // +적립 / -사용
+  reason     String // "홍보 참여", "추가 기회 사용", "유료 분배" 등
+  campaignId String?
+  createdAt  DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────
+// 당겨쓰기(우선) 공식 요청
+//   status: PENDING | APPROVED | REJECTED
+// ─────────────────────────────────────────────
+model PriorityRequest {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  reason    String
+  status    String    @default("PENDING")
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+}
+
+// ─────────────────────────────────────────────
+// 유료 추가 기회 (특별 케이스, MVP는 운영자 수동 확인 + 참여자 분배)
+//   status: PENDING | PAID | DISTRIBUTED
+// ─────────────────────────────────────────────
+model Payment {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  campaignId String?   @unique
+  campaign   Campaign? @relation(fields: [campaignId], references: [id])
+  amount     Int
+  status     String    @default("PENDING")
+  createdAt  DateTime  @default(now())
+}
