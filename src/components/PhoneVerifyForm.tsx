@@ -60,7 +60,7 @@ export default function PhoneVerifyForm({ next }: { next?: string }) {
 
       {/* 2단계: 코드 입력 & 확인 */}
       {step === "code" && (
-        <form action={verifyAction} className="space-y-3 border-t border-slate-100 pt-4">
+        <form action={verifyAction} className="space-y-3 border-t border-stone-100 pt-4">
           <div>
             <label className="label">인증번호 6자리</label>
             <input

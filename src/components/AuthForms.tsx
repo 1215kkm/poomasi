@@ -20,7 +20,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
       <SubmitButton className="btn-primary w-full">로그인</SubmitButton>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-stone-500">
         아직 회원이 아니신가요?{" "}
         <Link href="/register" className="text-primary-600 hover:underline">
           가입하기
@@ -46,8 +46,8 @@ export function RegisterForm() {
         <label className="label">비밀번호 * (6자 이상)</label>
         <input name="password" type="password" className="input" />
       </div>
-      <div className="border-t border-slate-100 pt-4">
-        <p className="mb-3 text-sm font-medium text-slate-700">
+      <div className="border-t border-stone-100 pt-4">
+        <p className="mb-3 text-sm font-medium text-stone-700">
           신뢰 확인용 정보 (운영자 승인 시 검토됩니다)
         </p>
         <div className="space-y-4">
@@ -71,7 +71,7 @@ export function RegisterForm() {
       </div>
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
       <SubmitButton className="btn-primary w-full">가입 신청</SubmitButton>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-stone-500">
         이미 회원이신가요?{" "}
         <Link href="/login" className="text-primary-600 hover:underline">
           로그인

@@ -30,8 +30,8 @@ export default async function NewCampaignPage() {
     <div>
       <Nav />
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <h1 className="mb-2 text-2xl font-bold text-slate-900">홍보 요청 만들기</h1>
-        <p className="mb-6 text-sm text-slate-600">
+        <h1 className="mb-2 text-2xl font-bold text-stone-900">홍보 요청 만들기</h1>
+        <p className="mb-6 text-sm text-stone-600">
           요청자는 명확한 소속/정보를 입력해야 합니다. 등록하면 멤버들이 참여할 수 있어요.
         </p>
 

@@ -57,7 +57,7 @@ export default async function DashboardPage() {
       <Nav />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-slate-900">{user.name} 님</h1>
+          <h1 className="text-2xl font-bold text-stone-900">{user.name} 님</h1>
           <span className={`badge ${badgeClass(user.status)}`}>
             {memberStatusLabel[user.status]}
           </span>
@@ -95,11 +95,11 @@ export default async function DashboardPage() {
             {/* 요약 카드 */}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="card">
-                <p className="text-sm text-slate-500">모집 차수</p>
+                <p className="text-sm text-stone-500">모집 차수</p>
                 <p className="mt-1 text-lg font-semibold">{user.cohort?.name ?? "미배정"}</p>
               </div>
               <div className="card">
-                <p className="text-sm text-slate-500">내 순번</p>
+                <p className="text-sm text-stone-500">내 순번</p>
                 <p className="mt-1 text-lg font-semibold">
                   {entry
                     ? entry.status === "DONE"
@@ -109,7 +109,7 @@ export default async function DashboardPage() {
                 </p>
               </div>
               <div className="card">
-                <p className="text-sm text-slate-500">크레딧</p>
+                <p className="text-sm text-stone-500">크레딧</p>
                 <p className="mt-1 text-lg font-semibold text-primary-600">{user.credits} C</p>
               </div>
             </div>
@@ -118,15 +118,15 @@ export default async function DashboardPage() {
             {contrib && (
               <div className="card space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold text-slate-900">내 기여도</h2>
+                  <h2 className="font-semibold text-stone-900">내 기여도</h2>
                   <VacationToggle on={user.onVacation} />
                 </div>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-stone-600">
                   참여율{" "}
-                  <b className={contrib.rate !== null && contrib.rate < 0.5 ? "text-red-600" : "text-slate-900"}>
+                  <b className={contrib.rate !== null && contrib.rate < 0.5 ? "text-red-600" : "text-stone-900"}>
                     {ratePercent(contrib.rate)}
                   </b>{" "}
-                  <span className="text-slate-400">
+                  <span className="text-stone-400">
                     (확인 참여 {contrib.participated}/{contrib.eligibleCount} · 누적 {contrib.totalConfirmed}회)
                   </span>
                 </p>
@@ -149,7 +149,7 @@ export default async function DashboardPage() {
             {/* 순번/차례 상태 */}
             <div className="card">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-semibold text-slate-900">내 차례 관리</h2>
+                <h2 className="font-semibold text-stone-900">내 차례 관리</h2>
                 {entry && (
                   <span className={`badge ${badgeClass(entry.status)}`}>
                     {queueStatusLabel[entry.status]}
@@ -160,7 +160,7 @@ export default async function DashboardPage() {
               {/* 현재 차례 */}
               {entry?.status === "ACTIVE" && !activeCampaign && (
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-stone-600">
                     🎉 지금은 <b>당신의 차례</b>입니다. 홍보를 요청하면 멤버들이 도와줘요.
                   </p>
                   <div className="flex flex-wrap items-start gap-2">
@@ -180,7 +180,7 @@ export default async function DashboardPage() {
               {/* 진행 중 캠페인 */}
               {activeCampaign && (
                 <div className="space-y-2">
-                  <p className="text-sm text-slate-600">진행 중인 홍보가 있습니다.</p>
+                  <p className="text-sm text-stone-600">진행 중인 홍보가 있습니다.</p>
                   <Link href={`/campaigns/${activeCampaign.id}`} className="btn-primary">
                     내 홍보 관리하기
                   </Link>
@@ -190,7 +190,7 @@ export default async function DashboardPage() {
               {/* 대기 중 (기본기회 미사용) */}
               {entry?.status === "WAITING" && !entry.isBaseTurnUsed && (
                 <div className="space-y-4">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-stone-600">
                     순번을 기다리는 중입니다. 급하다면 <b>당겨쓰기</b>를 공식 요청할 수 있어요.
                   </p>
                   {pendingPriority ? (
@@ -210,7 +210,7 @@ export default async function DashboardPage() {
               {/* 기본 기회 사용 완료 → 추가 기회 */}
               {entry?.isBaseTurnUsed && entry.status === "DONE" && (
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-stone-600">
                     기본 홍보 기회를 사용했습니다. 추가 기회를 원하면 아래에서 선택하세요.
                   </p>
                   <div className="flex flex-wrap items-start gap-3">
@@ -238,7 +238,7 @@ export default async function DashboardPage() {
                       </ActionButton>
                     )}
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-stone-400">
                     ※ 유료 결제 금액은 홍보에 참여한 멤버들에게 크레딧으로 환원됩니다.
                   </p>
                 </div>
@@ -246,7 +246,7 @@ export default async function DashboardPage() {
 
               {/* 재대기 중(추가 기회 대기) */}
               {entry?.isBaseTurnUsed && entry.status === "WAITING" && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-stone-600">
                   추가 기회를 위해 순번을 기다리는 중입니다 ({queueStatusLabel[entry.status]}).
                 </p>
               )}

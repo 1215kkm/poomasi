@@ -23,25 +23,25 @@ export default async function AdminRequestsPage() {
     <div>
       <Nav />
       <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-        <h1 className="text-2xl font-bold text-slate-900">요청 처리</h1>
+        <h1 className="text-2xl font-bold text-stone-900">요청 처리</h1>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-slate-500">
+          <h2 className="text-sm font-medium text-stone-500">
             당겨쓰기(우선) 요청 ({priorities.length})
           </h2>
           {priorities.length === 0 && (
-            <div className="card text-sm text-slate-500">대기 중인 요청이 없습니다.</div>
+            <div className="card text-sm text-stone-500">대기 중인 요청이 없습니다.</div>
           )}
           {priorities.map((r) => (
             <div key={r.id} className="card space-y-2">
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-stone-900">
                 {r.user.name}
-                <span className="ml-2 text-sm font-normal text-slate-500">
+                <span className="ml-2 text-sm font-normal text-stone-500">
                   {r.user.affiliation}
                 </span>
               </p>
-              <p className="text-sm text-slate-600">사유: {r.reason}</p>
-              <div className="flex gap-2 border-t border-slate-100 pt-2">
+              <p className="text-sm text-stone-600">사유: {r.reason}</p>
+              <div className="flex gap-2 border-t border-stone-100 pt-2">
                 <form action={decidePriorityAction}>
                   <input type="hidden" name="requestId" value={r.id} />
                   <input type="hidden" name="decision" value="approve" />
@@ -58,17 +58,17 @@ export default async function AdminRequestsPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-slate-500">
+          <h2 className="text-sm font-medium text-stone-500">
             유료 결제 확인 ({payments.length})
           </h2>
           {payments.length === 0 && (
-            <div className="card text-sm text-slate-500">확인 대기 중인 결제가 없습니다.</div>
+            <div className="card text-sm text-stone-500">확인 대기 중인 결제가 없습니다.</div>
           )}
           {payments.map((p) => (
             <div key={p.id} className="card flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-900">{p.user.name}</p>
-                <p className="text-sm text-slate-500">
+                <p className="font-semibold text-stone-900">{p.user.name}</p>
+                <p className="text-sm text-stone-500">
                   {p.amount.toLocaleString()}원 · {p.user.affiliation}
                 </p>
               </div>
@@ -78,7 +78,7 @@ export default async function AdminRequestsPage() {
               </form>
             </div>
           ))}
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-stone-400">
             ※ MVP에서는 결제를 운영자가 수동 확인합니다. 확인 시 해당 멤버가 추가 기회 순번에 편입됩니다.
           </p>
         </section>

@@ -36,20 +36,20 @@ export default async function AdminMembersPage() {
     <div>
       <Nav />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <h1 className="text-2xl font-bold text-slate-900">회원 관리</h1>
+        <h1 className="text-2xl font-bold text-stone-900">회원 관리</h1>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-slate-500">승인 대기 ({pending.length})</h2>
+          <h2 className="text-sm font-medium text-stone-500">승인 대기 ({pending.length})</h2>
           {pending.length === 0 && (
-            <div className="card text-sm text-slate-500">대기 중인 신청이 없습니다.</div>
+            <div className="card text-sm text-stone-500">대기 중인 신청이 없습니다.</div>
           )}
           {pending.map((m) => (
             <div key={m.id} className="card space-y-3">
               <div>
-                <p className="font-semibold text-slate-900">
-                  {m.name} <span className="text-sm font-normal text-slate-500">{m.email}</span>
+                <p className="font-semibold text-stone-900">
+                  {m.name} <span className="text-sm font-normal text-stone-500">{m.email}</span>
                 </p>
-                <p className="mt-1 text-sm text-slate-600">소속: {m.affiliation ?? "-"}</p>
+                <p className="mt-1 text-sm text-stone-600">소속: {m.affiliation ?? "-"}</p>
                 {m.snsUrl && (
                   <a
                     href={m.snsUrl}
@@ -60,12 +60,12 @@ export default async function AdminMembersPage() {
                     {m.snsUrl}
                   </a>
                 )}
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-stone-500">
                   사업자: {m.businessNo ?? "-"}
                   {m.inviteUsed ? ` · 초대코드 ${m.inviteUsed.code}` : " · 초대코드 없음"}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
                 <form action={approveMemberAction} className="flex items-center gap-2">
                   <input type="hidden" name="userId" value={m.id} />
                   <select name="cohortId" className="input w-auto" defaultValue={m.cohortId ?? ""}>
@@ -88,26 +88,26 @@ export default async function AdminMembersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-slate-500">전체 회원 ({others.length})</h2>
+          <h2 className="text-sm font-medium text-stone-500">전체 회원 ({others.length})</h2>
           {others.map((m) => {
             const c = contribs.get(m.id);
             const low = c && c.rate !== null && c.rate < 0.5;
             return (
               <div key={m.id} className="card flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-medium text-slate-800">
+                  <p className="font-medium text-stone-800">
                     {m.name}{" "}
                     <span className={`badge ${badgeClass(m.status)}`}>
                       {memberStatusLabel[m.status]}
                     </span>
                     {m.onVacation && (
-                      <span className="badge ml-1 bg-slate-100 text-slate-600">휴면</span>
+                      <span className="badge ml-1 bg-stone-100 text-stone-600">휴면</span>
                     )}
                     {m.gateExempt && (
                       <span className="badge ml-1 bg-primary-100 text-primary-700">게이트 예외</span>
                     )}
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-stone-500">
                     {m.affiliation ?? "-"} · 크레딧 {m.credits}C ·{" "}
                     참여율{" "}
                     <span className={low ? "font-medium text-red-600" : ""}>

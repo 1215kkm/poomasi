@@ -15,8 +15,8 @@ export default async function AdminInvitesPage() {
       <Nav />
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">초대코드</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl font-bold text-stone-900">초대코드</h1>
+          <p className="mt-1 text-sm text-stone-600">
             믿을 수 있는 지인을 초대할 때 사용합니다. 코드는 1회만 사용됩니다.
           </p>
         </div>
@@ -27,13 +27,13 @@ export default async function AdminInvitesPage() {
 
         <div className="space-y-2">
           {invites.length === 0 && (
-            <div className="card text-sm text-slate-500">발급된 초대코드가 없습니다.</div>
+            <div className="card text-sm text-stone-500">발급된 초대코드가 없습니다.</div>
           )}
           {invites.map((inv) => (
             <div key={inv.id} className="card flex items-center justify-between">
-              <span className="font-mono font-semibold text-slate-900">{inv.code}</span>
+              <span className="font-mono font-semibold text-stone-900">{inv.code}</span>
               {inv.usedBy ? (
-                <span className="badge bg-slate-100 text-slate-600">
+                <span className="badge bg-stone-100 text-stone-600">
                   사용됨 · {inv.usedBy.name}
                 </span>
               ) : (

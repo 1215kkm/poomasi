@@ -15,8 +15,8 @@ export default async function VerifyPhonePage({
     <div>
       <Nav />
       <main className="mx-auto max-w-md px-4 py-12">
-        <h1 className="mb-2 text-2xl font-bold text-slate-900">핸드폰 인증</h1>
-        <p className="mb-6 text-sm text-slate-600">
+        <h1 className="mb-2 text-2xl font-bold text-stone-900">핸드폰 인증</h1>
+        <p className="mb-6 text-sm text-stone-600">
           믿을 수 있는 품앗이를 위해, 첫 홍보 요청 전 핸드폰 인증이 필요합니다.
           번호는 계정당 하나만 등록됩니다.
         </p>

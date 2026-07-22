@@ -19,7 +19,7 @@ export default async function MePage() {
     <div>
       <Nav />
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-8">
-        <h1 className="text-2xl font-bold text-slate-900">내 정보</h1>
+        <h1 className="text-2xl font-bold text-stone-900">내 정보</h1>
 
         <div className="card space-y-3">
           <Row label="이름" value={user.name} />
@@ -56,7 +56,7 @@ export default async function MePage() {
             label="핸드폰 인증"
             value={
               user.phoneVerified ? (
-                <span className="text-slate-800">
+                <span className="text-stone-800">
                   {user.phone ? formatPhone(user.phone) : ""}{" "}
                   <span className="badge bg-green-100 text-green-700">인증됨</span>
                 </span>
@@ -74,16 +74,16 @@ export default async function MePage() {
         </div>
 
         <div className="card">
-          <h2 className="mb-3 font-semibold text-slate-900">크레딧 내역</h2>
+          <h2 className="mb-3 font-semibold text-stone-900">크레딧 내역</h2>
           {user.creditTxns.length === 0 ? (
-            <p className="text-sm text-slate-500">아직 크레딧 내역이 없습니다.</p>
+            <p className="text-sm text-stone-500">아직 크레딧 내역이 없습니다.</p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-stone-100">
               {user.creditTxns.map((t) => (
                 <li key={t.id} className="flex items-center justify-between py-2 text-sm">
                   <div>
-                    <span className="text-slate-700">{t.reason}</span>
-                    <span className="ml-2 text-xs text-slate-400">
+                    <span className="text-stone-700">{t.reason}</span>
+                    <span className="ml-2 text-xs text-stone-400">
                       {t.createdAt.toLocaleDateString("ko-KR")}
                     </span>
                   </div>
@@ -108,8 +108,8 @@ export default async function MePage() {
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 text-sm">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-right text-slate-800">{value}</span>
+      <span className="text-stone-500">{label}</span>
+      <span className="text-right text-stone-800">{value}</span>
     </div>
   );
 }

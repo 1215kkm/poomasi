@@ -17,7 +17,7 @@ export default function AbsenceForm({
   );
   if (already || state?.ok) {
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-stone-500">
         소명 불참으로 등록되었습니다. 이 홍보는 참여율에 반영되지 않습니다.
       </p>
     );

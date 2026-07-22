@@ -26,19 +26,19 @@ export default async function AdminHomePage() {
       <Nav />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">운영자 대시보드</h1>
-          <p className="mt-1 text-sm text-slate-600">전체 멤버 {totalMembers}명</p>
+          <h1 className="text-2xl font-bold text-stone-900">운영자 대시보드</h1>
+          <p className="mt-1 text-sm text-stone-600">전체 멤버 {totalMembers}명</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {cards.map((c) => (
             <Link key={c.href} href={c.href} className="card block hover:shadow-md">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-slate-900">{c.title}</h2>
+                <h2 className="font-semibold text-stone-900">{c.title}</h2>
                 {c.badge > 0 && (
                   <span className="badge bg-red-100 text-red-700">{c.badge}건 대기</span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-slate-600">{c.desc}</p>
+              <p className="mt-1 text-sm text-stone-600">{c.desc}</p>
             </Link>
           ))}
         </div>

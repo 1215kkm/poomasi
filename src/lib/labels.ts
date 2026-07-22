@@ -51,7 +51,7 @@ export function badgeClass(kind: string): string {
       return "bg-red-100 text-red-700";
     case "DONE":
     case "DISTRIBUTED":
-      return "bg-slate-100 text-slate-600";
+      return "bg-stone-100 text-stone-600";
     default:
       return "bg-primary-100 text-primary-700";
   }

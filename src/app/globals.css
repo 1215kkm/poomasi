@@ -3,35 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f8fafc;
+  --bg: #fbf6f2; /* 따뜻한 오프화이트 */
+  --ink: #33302e; /* 따뜻한 차콜 */
 }
 
 body {
   background: var(--bg);
-  color: #0f172a;
+  color: var(--ink);
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700;
+    @apply btn bg-primary-500 text-white shadow-soft hover:-translate-y-0.5 hover:bg-primary-600;
   }
   .btn-ghost {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply btn border border-[#efe2d8] bg-white text-stone-700 hover:bg-[#fbf6f2];
   }
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700;
+    @apply btn bg-red-500 text-white hover:bg-red-600;
   }
   .card {
-    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+    @apply rounded-2xl border border-[#f0e7e0] bg-white p-5 shadow-soft;
   }
   .input {
-    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100;
+    @apply w-full rounded-xl border border-[#e7dbd0] bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-primary-400 focus:ring-2 focus:ring-primary-100;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+    @apply mb-1 block text-sm font-medium text-stone-700;
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
