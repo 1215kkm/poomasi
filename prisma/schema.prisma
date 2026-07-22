@@ -36,6 +36,10 @@ model User {
   phoneVerifiedAt  DateTime?
   phoneVerification PhoneVerification?
 
+  // 공정성 관련
+  onVacation Boolean @default(false) // 휴면 모드: 순번·참여에서 일시 제외
+  gateExempt Boolean @default(false) // 운영자가 참여율 게이트 예외 허용
+
   credits Int @default(0) // 크레딧 잔액 (원장 CreditTransaction 이 진실의 원천, 이 값은 캐시)
 
   cohortId     String?
@@ -49,6 +53,7 @@ model User {
   queueEntry       QueueEntry?
   campaigns        Campaign[]
   participations   Participation[]
+  absences         Absence[]
   creditTxns       CreditTransaction[]
   priorityRequests PriorityRequest[]
   payments         Payment[]
@@ -135,6 +140,7 @@ model Campaign {
   completedAt DateTime?
 
   participations Participation[]
+  absences       Absence[]
   payment        Payment?
 }
 
@@ -149,9 +155,26 @@ model Participation {
   user       User     @relation(fields: [userId], references: [id])
   proofUrl   String? // 참여 인증 링크 (댓글 URL / 스크린샷 등)
   confirmed  Boolean  @default(false) // 오너/운영자 확인 시 크레딧 지급
+  rejected   Boolean  @default(false) // 성의없는/허위 참여 반려 (크레딧 없음, 참여율 미인정)
   createdAt  DateTime @default(now())
 
   @@unique([campaignId, userId])
+}
+
+// ─────────────────────────────────────────────
+// 소명 불참 — 개인사정으로 특정 캠페인에 못 참여할 때 등록.
+// 해당 캠페인은 참여율 분모에서 제외되어 불이익이 없다. (횟수 제한으로 악용 방지)
+// ─────────────────────────────────────────────
+model Absence {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, campaignId])
 }
 
 // ─────────────────────────────────────────────

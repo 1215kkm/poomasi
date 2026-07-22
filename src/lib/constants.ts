@@ -20,6 +20,16 @@ export const OTP_TTL_MINUTES = 5;
 /** OTP 최대 입력 시도 횟수 */
 export const OTP_MAX_ATTEMPTS = 5;
 
+/** 내 차례 시작에 필요한 최소 참여율 (0~1) */
+export const MIN_PARTICIPATION_RATE = 0.5;
+
+/** 참여율 게이트 유예: 마감된 '참여 가능' 캠페인이 이 수 미만이면 게이트 면제(신규 콜드스타트) */
+export const GATE_GRACE_ELIGIBLE = 3;
+
+/** 최근 N일 소명 불참 허용 횟수 */
+export const MAX_ABSENCES_PER_WINDOW = 3;
+export const ABSENCE_WINDOW_DAYS = 30;
+
 /** 요청 가능한 행동 유형 (홍보 요청 생성 시 선택지) */
 export const ACTION_TYPES = [
   "좋아요",

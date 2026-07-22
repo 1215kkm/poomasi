@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import ParticipateForm from "@/components/ParticipateForm";
+import AbsenceForm from "@/components/AbsenceForm";
 import SubmitButton from "@/components/SubmitButton";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -15,6 +16,7 @@ import {
   cancelCampaignAction,
   completeCampaignAction,
   confirmParticipationAction,
+  rejectParticipationAction,
 } from "@/app/actions/campaign";
 
 export default async function CampaignDetailPage({
@@ -32,6 +34,7 @@ export default async function CampaignDetailPage({
         orderBy: { createdAt: "asc" },
         include: { user: { select: { id: true, name: true } } },
       },
+      absences: { include: { user: { select: { id: true, name: true } } } },
     },
   });
   if (!campaign) notFound();
@@ -41,6 +44,7 @@ export default async function CampaignDetailPage({
   const canManage = isOwner || isAdmin;
   const isApproved = me.status === "APPROVED" || isAdmin;
   const myParticipation = campaign.participations.find((p) => p.user.id === me.id);
+  const myAbsence = campaign.absences.find((a) => a.user.id === me.id);
   const confirmedCount = campaign.participations.filter((p) => p.confirmed).length;
 
   return (
@@ -108,13 +112,21 @@ export default async function CampaignDetailPage({
 
         {/* 참여(도움) 폼 */}
         {!isOwner && campaign.status === "ACTIVE" && isApproved && (
-          <div className="card">
-            <h2 className="mb-3 font-semibold text-slate-900">이 홍보 돕기</h2>
-            <ParticipateForm
-              campaignId={campaign.id}
-              alreadyJoined={Boolean(myParticipation)}
-              currentProof={myParticipation?.proofUrl}
-            />
+          <div className="card space-y-4">
+            <div>
+              <h2 className="mb-3 font-semibold text-slate-900">이 홍보 돕기</h2>
+              <ParticipateForm
+                campaignId={campaign.id}
+                alreadyJoined={Boolean(myParticipation)}
+                currentProof={myParticipation?.proofUrl}
+              />
+            </div>
+            {!myParticipation?.confirmed && (
+              <div className="border-t border-slate-100 pt-4">
+                <p className="mb-2 text-xs text-slate-500">개인사정으로 참여가 어렵다면:</p>
+                <AbsenceForm campaignId={campaign.id} already={Boolean(myAbsence)} />
+              </div>
+            )}
           </div>
         )}
 
@@ -143,19 +155,42 @@ export default async function CampaignDetailPage({
                   </div>
                   {p.confirmed ? (
                     <span className="badge bg-green-100 text-green-700">확인됨</span>
+                  ) : p.rejected ? (
+                    <span className="badge bg-red-100 text-red-700">반려됨</span>
                   ) : (
                     campaign.status === "ACTIVE" && (
-                      <form action={confirmParticipationAction}>
-                        <input type="hidden" name="participationId" value={p.id} />
-                        <SubmitButton className="btn-ghost">
-                          확인 (+{CREDIT_PER_PARTICIPATION}C)
-                        </SubmitButton>
-                      </form>
+                      <div className="flex gap-2">
+                        <form action={confirmParticipationAction}>
+                          <input type="hidden" name="participationId" value={p.id} />
+                          <SubmitButton className="btn-ghost">
+                            확인 (+{CREDIT_PER_PARTICIPATION}C)
+                          </SubmitButton>
+                        </form>
+                        <form action={rejectParticipationAction}>
+                          <input type="hidden" name="participationId" value={p.id} />
+                          <SubmitButton className="btn-ghost">반려</SubmitButton>
+                        </form>
+                      </div>
                     )
                   )}
                 </li>
               ))}
             </ul>
+
+            {campaign.absences.length > 0 && (
+              <div className="border-t border-slate-100 pt-3">
+                <p className="mb-1 text-xs font-medium text-slate-500">
+                  소명 불참 ({campaign.absences.length})
+                </p>
+                <ul className="space-y-1">
+                  {campaign.absences.map((a) => (
+                    <li key={a.id} className="text-xs text-slate-500">
+                      {a.user.name} — {a.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {campaign.status === "ACTIVE" && (
               <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">

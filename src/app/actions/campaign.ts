@@ -10,6 +10,7 @@ import {
   distributePaymentToParticipants,
 } from "@/lib/credits";
 import { CREDIT_PER_PARTICIPATION } from "@/lib/constants";
+import { evaluateGate, getContribution } from "@/lib/contribution";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
@@ -46,6 +47,13 @@ export async function createCampaignAction(
   const source = entry.pendingTurnSource ?? "BASE";
   if (source === "BASE" && entry.isBaseTurnUsed) {
     return { error: "기본 기회를 이미 사용했습니다. 추가 기회를 신청해 주세요." };
+  }
+
+  // 무임승차 방지 게이트: 기본/무료 차례는 최소 참여율을 요구 (크레딧/유료는 이미 보상)
+  if (source === "BASE" || source === "FREE") {
+    const contrib = await getContribution(user.id, user.approvedAt);
+    const gate = evaluateGate(contrib, user.gateExempt);
+    if (gate.blocked) return { error: gate.reason };
   }
 
   const existingActive = await prisma.campaign.findFirst({
@@ -143,6 +151,26 @@ export async function confirmParticipationAction(formData: FormData) {
   if (user.role !== "ADMIN" && p.campaign.ownerId !== user.id) return;
 
   await confirmParticipation(participationId, CREDIT_PER_PARTICIPATION);
+  revalidatePath(`/campaigns/${p.campaignId}`);
+}
+
+/** 참여 반려 (성의없는/허위 참여) — 크레딧 없음, 참여율 미인정 */
+export async function rejectParticipationAction(formData: FormData) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
+  const participationId = str(formData.get("participationId"));
+  const p = await prisma.participation.findUnique({
+    where: { id: participationId },
+    include: { campaign: true },
+  });
+  if (!p) return;
+  if (user.role !== "ADMIN" && p.campaign.ownerId !== user.id) return;
+
+  await prisma.participation.update({
+    where: { id: participationId },
+    data: { rejected: true, confirmed: false },
+  });
   revalidatePath(`/campaigns/${p.campaignId}`);
 }
 

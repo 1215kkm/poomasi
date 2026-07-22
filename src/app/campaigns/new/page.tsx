@@ -3,6 +3,7 @@ import Nav from "@/components/Nav";
 import NewCampaignForm from "@/components/NewCampaignForm";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { evaluateGate, getContribution } from "@/lib/contribution";
 
 export default async function NewCampaignPage() {
   const me = await requireUser();
@@ -16,6 +17,14 @@ export default async function NewCampaignPage() {
   const source = entry?.pendingTurnSource ?? "BASE";
   const canCreate =
     isMyTurn && !(source === "BASE" && entry?.isBaseTurnUsed);
+
+  // 무임승차 방지 게이트 (기본/무료 차례만)
+  let gateBlockedReason: string | undefined;
+  if (canCreate && (source === "BASE" || source === "FREE")) {
+    const contrib = await getContribution(user.id, user.approvedAt);
+    const gate = evaluateGate(contrib, user.gateExempt);
+    if (gate.blocked) gateBlockedReason = gate.reason;
+  }
 
   return (
     <div>
@@ -36,6 +45,13 @@ export default async function NewCampaignPage() {
               className="btn-primary mt-3 inline-block"
             >
               핸드폰 인증하기 →
+            </Link>
+          </div>
+        ) : gateBlockedReason ? (
+          <div className="card bg-red-50">
+            <p className="text-sm text-red-700">⚠️ {gateBlockedReason}</p>
+            <Link href="/campaigns" className="mt-3 inline-block text-sm text-primary-600 hover:underline">
+              도울 홍보 찾으러 가기 →
             </Link>
           </div>
         ) : canCreate ? (

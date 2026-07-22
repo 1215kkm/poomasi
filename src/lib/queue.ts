@@ -26,10 +26,20 @@ async function reindexAndRecomputeActive(tx: Tx, orderedIds?: string[]) {
     entries = ordered;
   }
 
+  let activeAssigned = false;
   for (let i = 0; i < entries.length; i++) {
     const desiredPos = i + 1;
-    const desiredStatus = i === 0 ? "ACTIVE" : "WAITING";
     const e = entries[i];
+    // HELD(휴면)는 순번은 유지하되 현재 차례가 되지 않고 건너뛴다.
+    let desiredStatus: "ACTIVE" | "WAITING" | "HELD";
+    if (e.status === "HELD") {
+      desiredStatus = "HELD";
+    } else if (!activeAssigned) {
+      desiredStatus = "ACTIVE";
+      activeAssigned = true;
+    } else {
+      desiredStatus = "WAITING";
+    }
     if (e.position !== desiredPos || e.status !== desiredStatus) {
       await tx.queueEntry.update({
         where: { id: e.id },
@@ -37,6 +47,31 @@ async function reindexAndRecomputeActive(tx: Tx, orderedIds?: string[]) {
       });
     }
   }
+}
+
+/** 휴면 모드 토글: 순번에서 일시 제외(HELD)/복귀(WAITING) */
+export async function setVacation(userId: string, on: boolean) {
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { onVacation: on },
+    });
+    const entry = await tx.queueEntry.findUnique({ where: { userId } });
+    if (entry && entry.status !== "DONE") {
+      if (on && entry.status !== "HELD") {
+        await tx.queueEntry.update({
+          where: { id: entry.id },
+          data: { status: "HELD" },
+        });
+      } else if (!on && entry.status === "HELD") {
+        await tx.queueEntry.update({
+          where: { id: entry.id },
+          data: { status: "WAITING" },
+        });
+      }
+    }
+    await reindexAndRecomputeActive(tx);
+  });
 }
 
 /** 전체 대기열 (position 순, 사용자 정보 포함) */

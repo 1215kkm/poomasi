@@ -2,8 +2,10 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import ActionButton from "@/components/ActionButton";
 import PriorityRequestForm from "@/components/PriorityRequestForm";
+import VacationToggle from "@/components/VacationToggle";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { evaluateGate, getContribution, ratePercent } from "@/lib/contribution";
 import {
   badgeClass,
   memberStatusLabel,
@@ -44,6 +46,11 @@ export default async function DashboardPage() {
         where: { status: { not: "DONE" }, position: { lte: entry.position } },
       }))
     : null;
+
+  const contrib = isMemberActive
+    ? await getContribution(user.id, user.approvedAt)
+    : null;
+  const gate = contrib ? evaluateGate(contrib, user.gateExempt) : null;
 
   return (
     <div>
@@ -106,6 +113,38 @@ export default async function DashboardPage() {
                 <p className="mt-1 text-lg font-semibold text-primary-600">{user.credits} C</p>
               </div>
             </div>
+
+            {/* 내 기여도 & 휴면 */}
+            {contrib && (
+              <div className="card space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-semibold text-slate-900">내 기여도</h2>
+                  <VacationToggle on={user.onVacation} />
+                </div>
+                <p className="text-sm text-slate-600">
+                  참여율{" "}
+                  <b className={contrib.rate !== null && contrib.rate < 0.5 ? "text-red-600" : "text-slate-900"}>
+                    {ratePercent(contrib.rate)}
+                  </b>{" "}
+                  <span className="text-slate-400">
+                    (확인 참여 {contrib.participated}/{contrib.eligibleCount} · 누적 {contrib.totalConfirmed}회)
+                  </span>
+                </p>
+                {user.onVacation && (
+                  <p className="text-sm text-amber-700">
+                    휴면 모드 중입니다. 순번에서 제외되어 있어요.
+                  </p>
+                )}
+                {gate?.blocked && (
+                  <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                    ⚠️ {gate.reason}
+                  </p>
+                )}
+                {user.gateExempt && (
+                  <p className="text-xs text-primary-600">운영자 예외 허용 상태입니다.</p>
+                )}
+              </div>
+            )}
 
             {/* 순번/차례 상태 */}
             <div className="card">

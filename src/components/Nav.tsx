@@ -24,6 +24,9 @@ export default async function Nav() {
             <Link href="/campaigns" className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">
               홍보목록
             </Link>
+            <Link href="/members" className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">
+              기여도
+            </Link>
             <Link href="/me" className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">
               내 정보
             </Link>

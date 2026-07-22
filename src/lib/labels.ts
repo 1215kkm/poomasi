@@ -10,7 +10,7 @@ export const memberStatusLabel: Record<string, string> = {
 export const queueStatusLabel: Record<string, string> = {
   WAITING: "대기",
   ACTIVE: "현재 차례",
-  HELD: "보류",
+  HELD: "휴면",
   DONE: "기회 사용함",
 };
 

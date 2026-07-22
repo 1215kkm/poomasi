@@ -3,11 +3,13 @@ import SubmitButton from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { badgeClass, memberStatusLabel } from "@/lib/labels";
+import { getContribution, ratePercent } from "@/lib/contribution";
 import {
   approveMemberAction,
   assignCohortAction,
   rejectMemberAction,
 } from "@/app/actions/admin";
+import { toggleGateExemptAction } from "@/app/actions/fairness";
 
 export default async function AdminMembersPage() {
   await requireAdmin();
@@ -22,6 +24,13 @@ export default async function AdminMembersPage() {
 
   const pending = members.filter((m) => m.status === "PENDING");
   const others = members.filter((m) => m.status !== "PENDING");
+  const contribs = new Map(
+    await Promise.all(
+      others.map(
+        async (m) => [m.id, await getContribution(m.id, m.approvedAt)] as const,
+      ),
+    ),
+  );
 
   return (
     <div>
@@ -80,33 +89,56 @@ export default async function AdminMembersPage() {
 
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-slate-500">전체 회원 ({others.length})</h2>
-          {others.map((m) => (
-            <div key={m.id} className="card flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-medium text-slate-800">
-                  {m.name}{" "}
-                  <span className={`badge ${badgeClass(m.status)}`}>
-                    {memberStatusLabel[m.status]}
-                  </span>
-                </p>
-                <p className="text-sm text-slate-500">
-                  {m.affiliation ?? "-"} · 크레딧 {m.credits}C
-                </p>
+          {others.map((m) => {
+            const c = contribs.get(m.id);
+            const low = c && c.rate !== null && c.rate < 0.5;
+            return (
+              <div key={m.id} className="card flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-slate-800">
+                    {m.name}{" "}
+                    <span className={`badge ${badgeClass(m.status)}`}>
+                      {memberStatusLabel[m.status]}
+                    </span>
+                    {m.onVacation && (
+                      <span className="badge ml-1 bg-slate-100 text-slate-600">휴면</span>
+                    )}
+                    {m.gateExempt && (
+                      <span className="badge ml-1 bg-primary-100 text-primary-700">게이트 예외</span>
+                    )}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    {m.affiliation ?? "-"} · 크레딧 {m.credits}C ·{" "}
+                    참여율{" "}
+                    <span className={low ? "font-medium text-red-600" : ""}>
+                      {c ? ratePercent(c.rate) : "—"}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={toggleGateExemptAction}>
+                    <input type="hidden" name="userId" value={m.id} />
+                    <input type="hidden" name="value" value={m.gateExempt ? "false" : "true"} />
+                    <SubmitButton className="btn-ghost">
+                      {m.gateExempt ? "예외 해제" : "게이트 예외 허용"}
+                    </SubmitButton>
+                  </form>
+                  <form action={assignCohortAction} className="flex items-center gap-2">
+                    <input type="hidden" name="userId" value={m.id} />
+                    <select name="cohortId" className="input w-auto" defaultValue={m.cohortId ?? ""}>
+                      <option value="">미배정</option>
+                      {cohorts.map((c2) => (
+                        <option key={c2.id} value={c2.id}>
+                          {c2.name}
+                        </option>
+                      ))}
+                    </select>
+                    <SubmitButton className="btn-ghost">차수 변경</SubmitButton>
+                  </form>
+                </div>
               </div>
-              <form action={assignCohortAction} className="flex items-center gap-2">
-                <input type="hidden" name="userId" value={m.id} />
-                <select name="cohortId" className="input w-auto" defaultValue={m.cohortId ?? ""}>
-                  <option value="">미배정</option>
-                  {cohorts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <SubmitButton className="btn-ghost">차수 변경</SubmitButton>
-              </form>
-            </div>
-          ))}
+            );
+          })}
         </section>
       </main>
     </div>
