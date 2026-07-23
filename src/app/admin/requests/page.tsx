@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import SubmitButton from "@/components/SubmitButton";
+import PageHeader from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { confirmPaymentAction, decidePriorityAction } from "@/app/actions/admin";
@@ -22,11 +23,15 @@ export default async function AdminRequestsPage() {
   return (
     <div>
       <Nav />
-      <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-        <h1 className="text-2xl font-bold text-stone-900">요청 처리</h1>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <PageHeader
+          title="요청 처리"
+          subtitle="당겨쓰기 요청과 유료 결제 확인을 순서대로 처리해요."
+          emoji="📨"
+        />
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-stone-500">
+          <h2 className="text-sm font-bold text-stone-500">
             당겨쓰기(우선) 요청 ({priorities.length})
           </h2>
           {priorities.length === 0 && (
@@ -57,8 +62,8 @@ export default async function AdminRequestsPage() {
           ))}
         </section>
 
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium text-stone-500">
+        <section className="mt-8 space-y-3">
+          <h2 className="text-sm font-bold text-stone-500">
             유료 결제 확인 ({payments.length})
           </h2>
           {payments.length === 0 && (
@@ -72,10 +77,13 @@ export default async function AdminRequestsPage() {
                   {p.amount.toLocaleString()}원 · {p.user.affiliation}
                 </p>
               </div>
-              <form action={confirmPaymentAction}>
-                <input type="hidden" name="paymentId" value={p.id} />
-                <SubmitButton className="btn-primary">결제 확인 → 순번 편입</SubmitButton>
-              </form>
+              <div className="flex items-center gap-3">
+                <span className="badge bg-amber-100 text-amber-700">확인 대기</span>
+                <form action={confirmPaymentAction}>
+                  <input type="hidden" name="paymentId" value={p.id} />
+                  <SubmitButton className="btn-primary">결제 확인 · 순번 편입</SubmitButton>
+                </form>
+              </div>
             </div>
           ))}
           <p className="text-xs text-stone-400">

@@ -1,4 +1,6 @@
 import Nav from "@/components/Nav";
+import PageHeader from "@/components/PageHeader";
+import Avatar from "@/components/Avatar";
 import { requireUser } from "@/lib/auth";
 import { getQueue } from "@/lib/queue";
 import { badgeClass, queueStatusLabel, turnSourceLabel } from "@/lib/labels";
@@ -13,13 +15,12 @@ export default async function QueuePage() {
   return (
     <div>
       <Nav />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <div>
-          <h1 className="text-2xl font-bold text-stone-900">순번 대기열</h1>
-          <p className="mt-1 text-sm text-stone-600">
-            모집 차수와 승인 순서에 따라 정해진 홍보 순번입니다.
-          </p>
-        </div>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <PageHeader
+          title={<>순번 <span className="text-primary-500">대기열</span></>}
+          subtitle="모집 차수와 승인 순서에 따라 정해진 홍보 순번입니다."
+          emoji="🔢"
+        />
 
         <section className="space-y-2">
           {waiting.length === 0 && (
@@ -27,16 +28,22 @@ export default async function QueuePage() {
           )}
           {waiting.map((e, i) => {
             const mine = e.userId === me.id;
+            const active = e.status === "ACTIVE";
             return (
               <div
                 key={e.id}
                 className={`card flex items-center gap-4 ${
-                  e.status === "ACTIVE" ? "border-primary-300 bg-primary-50" : ""
+                  active ? "border-primary-300 bg-primary-50/60" : ""
                 } ${mine ? "ring-2 ring-primary-200" : ""}`}
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-900 text-sm font-bold text-white">
+                <div
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                    active ? "bg-primary-500 text-white" : "bg-stone-100 text-stone-500"
+                  }`}
+                >
                   {i + 1}
                 </div>
+                <Avatar name={e.user.name} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-stone-900">
@@ -63,15 +70,14 @@ export default async function QueuePage() {
         </section>
 
         {done.length > 0 && (
-          <section>
-            <h2 className="mb-2 text-sm font-medium text-stone-500">기회 사용 완료</h2>
+          <section className="mt-8">
+            <h2 className="mb-2 text-sm font-bold text-stone-500">기회 사용 완료</h2>
             <div className="space-y-2">
               {done.map((e) => (
-                <div key={e.id} className="card flex items-center gap-3 opacity-70">
+                <div key={e.id} className="card flex items-center gap-3 py-3 opacity-70">
+                  <Avatar name={e.user.name} size="sm" />
                   <span className="font-medium text-stone-700">{e.user.name}</span>
-                  <span className="text-sm text-stone-400">
-                    {e.user.cohort?.name ?? "미배정"}
-                  </span>
+                  <span className="text-sm text-stone-400">{e.user.cohort?.name ?? "미배정"}</span>
                 </div>
               ))}
             </div>

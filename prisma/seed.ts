@@ -8,6 +8,7 @@ async function main() {
 
   // 개발용: 기존 데이터 정리 (관계 역순 삭제)
   await prisma.creditTransaction.deleteMany();
+  await prisma.absence.deleteMany();
   await prisma.participation.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.campaign.deleteMany();

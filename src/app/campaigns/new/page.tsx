@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import NewCampaignForm from "@/components/NewCampaignForm";
+import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { evaluateGate, getContribution } from "@/lib/contribution";
@@ -29,11 +30,13 @@ export default async function NewCampaignPage() {
   return (
     <div>
       <Nav />
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <h1 className="mb-2 text-2xl font-bold text-stone-900">홍보 요청 만들기</h1>
-        <p className="mb-6 text-sm text-stone-600">
-          요청자는 명확한 소속/정보를 입력해야 합니다. 등록하면 멤버들이 참여할 수 있어요.
-        </p>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <PageHeader
+          eyebrow="이웃과 함께 크는 마케팅"
+          title={<>홍보 요청 <span className="text-primary-500">만들기</span></>}
+          subtitle="요청자는 명확한 소속과 정보를 입력해야 합니다. 등록하면 멤버들이 참여할 수 있어요."
+          emoji="📣"
+        />
 
         {!user.phoneVerified ? (
           <div className="card bg-amber-50">
@@ -55,7 +58,7 @@ export default async function NewCampaignPage() {
             </Link>
           </div>
         ) : canCreate ? (
-          <div className="card">
+          <div className="card p-7">
             <NewCampaignForm defaultAffiliation={user.affiliation} />
           </div>
         ) : (
